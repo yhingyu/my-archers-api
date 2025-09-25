@@ -9,7 +9,7 @@ async function bootstrap() {
 
   // Enable CORS for frontend requests
   app.enableCors({
-    origin: ['http://localhost:8080', 'http://127.0.0.1:8080', 'http://localhost:3001', 'file://', '*'], // Allow local file access and common dev servers
+    origin: ['http://localhost:8080', 'http://127.0.0.1:8080', 'http://localhost:3001', 'http://localhost:8085', 'http://localhost:8086', 'http://127.0.0.1:8085', 'http://127.0.0.1:8086', 'file://', '*'], // Allow local file access and common dev servers
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,

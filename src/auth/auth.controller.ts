@@ -71,4 +71,16 @@ export class AuthController {
   coachOrAdmin(@User() user: CurrentUser) {
     return { message: 'Coach or Admin endpoint', user };
   }
+
+  @Get('my-archers')
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Get list of archers assigned to the current coach' })
+  @ApiResponse({ status: 200, description: 'List of assigned archers retrieved successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized - invalid or missing token' })
+  @ApiResponse({ status: 403, description: 'Forbidden - only coaches can access this endpoint' })
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.COACH)
+  async getMyArchers(@User() user: CurrentUser) {
+    return await this.authService.getAssignedArchers(user.id);
+  }
 }

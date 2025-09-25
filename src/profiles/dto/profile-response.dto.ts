@@ -163,6 +163,27 @@ export class ProfileResponseDto {
   dateJoined?: Date;
 
   @ApiProperty({
+    description: 'Assigned coach user ID (for archers)',
+    example: '550e8400-e29b-41d4-a716-446655440001',
+    required: false,
+  })
+  coachId?: string;
+
+  @ApiProperty({
+    description: 'Date when coach was assigned',
+    example: '2023-09-25T10:00:00Z',
+    required: false,
+  })
+  coachAssignedDate?: Date;
+
+  @ApiProperty({
+    description: 'Date when coach assignment was removed',
+    example: '2023-09-25T10:00:00Z',
+    required: false,
+  })
+  coachRemovedDate?: Date;
+
+  @ApiProperty({
     description: 'Profile creation timestamp',
     example: '2023-09-25T10:00:00Z',
   })
@@ -173,6 +194,18 @@ export class ProfileResponseDto {
     example: '2023-09-25T15:30:00Z',
   })
   dateUpdated: Date;
+
+  @ApiProperty({
+    description: 'Associated user information',
+    required: false,
+  })
+  user?: {
+    id: string;
+    email: string;
+    role: string;
+    firstName?: string;
+    lastName?: string;
+  };
 
   constructor(profile: Profile) {
     this.id = profile.id;
@@ -198,7 +231,21 @@ export class ProfileResponseDto {
     this.contactEmail = profile.contactEmail;
     this.contactRelation = profile.contactRelation;
     this.dateJoined = profile.dateJoined;
+    this.coachId = profile.coachId;
+    this.coachAssignedDate = profile.coachAssignedDate;
+    this.coachRemovedDate = profile.coachRemovedDate;
     this.dateCreated = profile.dateCreated;
     this.dateUpdated = profile.dateUpdated;
+    
+    // Include user information if available
+    if (profile.user) {
+      this.user = {
+        id: profile.user.id,
+        email: profile.user.email,
+        role: profile.user.role,
+        firstName: profile.firstName, // Use profile's firstName
+        lastName: profile.lastName,   // Use profile's lastName
+      };
+    }
   }
 }
