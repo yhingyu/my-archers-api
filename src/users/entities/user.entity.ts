@@ -39,6 +39,13 @@ export class User {
   role: Role;
 
   @ApiProperty({
+    description: 'Whether the user is active',
+    example: true,
+  })
+  @Column({ default: true })
+  isActive: boolean;
+
+  @ApiProperty({
     description: 'User creation timestamp',
     example: '2025-09-24T10:30:00.000Z',
   })

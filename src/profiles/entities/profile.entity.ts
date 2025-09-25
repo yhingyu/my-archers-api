@@ -189,6 +189,30 @@ export class Profile {
   dateJoined?: Date;
 
   @ApiProperty({
+    description: 'Assigned coach user ID (for archers)',
+    example: '550e8400-e29b-41d4-a716-446655440001',
+    required: false,
+  })
+  @Column({ name: 'coach_id', nullable: true })
+  coachId?: string;
+
+  @ApiProperty({
+    description: 'Date when coach was assigned',
+    example: '2023-09-25T10:00:00Z',
+    required: false,
+  })
+  @Column({ name: 'coach_assigned_date', type: 'timestamptz', nullable: true })
+  coachAssignedDate?: Date;
+
+  @ApiProperty({
+    description: 'Date when coach assignment was removed',
+    example: '2023-09-25T10:00:00Z',
+    required: false,
+  })
+  @Column({ name: 'coach_removed_date', type: 'timestamptz', nullable: true })
+  coachRemovedDate?: Date;
+
+  @ApiProperty({
     description: 'Profile creation timestamp',
     example: '2023-09-25T10:00:00Z',
   })

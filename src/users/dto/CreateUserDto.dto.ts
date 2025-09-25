@@ -1,6 +1,6 @@
 /* eslint-disable prettier/prettier */
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, IsEnum, MinLength } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsEnum, MinLength, IsBoolean, IsOptional } from 'class-validator';
 import { Role } from '../entities/role.enum';
 
 export class CreateUserDto {
@@ -30,4 +30,13 @@ export class CreateUserDto {
   @IsNotEmpty()
   @IsEnum(Role)
   role: Role;
+
+  @ApiProperty({
+    description: 'Whether the user is active',
+    example: true,
+    required: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
 }

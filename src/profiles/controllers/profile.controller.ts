@@ -73,6 +73,28 @@ export class ProfileController {
     return this.profileService.findByUserId(user.id);
   }
 
+  @Get('unassigned-archers')
+  @UseGuards(RolesGuard)
+  @Roles(Role.ADMIN, Role.COACH)
+  @ApiOperation({ summary: 'Get list of archers not assigned to any coach' })
+  @ApiResponse({ status: 200, description: 'List of unassigned archers', type: [ProfileResponseDto] })
+  @ApiResponse({ status: 401, description: 'Unauthorized - invalid or missing token' })
+  @ApiResponse({ status: 403, description: 'Forbidden - insufficient permissions' })
+  async getUnassignedArchers(): Promise<ProfileResponseDto[]> {
+    return this.profileService.findUnassignedArchers();
+  }
+
+  @Get('assigned-archers')
+  @UseGuards(RolesGuard)
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Get list of all archers assigned to coaches (Admin only)' })
+  @ApiResponse({ status: 200, description: 'List of assigned archers', type: [ProfileResponseDto] })
+  @ApiResponse({ status: 401, description: 'Unauthorized - invalid or missing token' })
+  @ApiResponse({ status: 403, description: 'Forbidden - admin access required' })
+  async getAssignedArchers(): Promise<ProfileResponseDto[]> {
+    return await this.profileService.findAssignedArchers();
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get profile by ID (Admin only)' })
   @ApiParam({ name: 'id', description: 'Profile ID', example: '550e8400-e29b-41d4-a716-446655440000' })
@@ -183,5 +205,75 @@ export class ProfileController {
   ): Promise<{ message: string }> {
     await this.profileService.removeByUserId(userId, user);
     return { message: 'Profile deleted successfully' };
+  }
+
+  @Post('assign-coach')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Assign a coach to an archer (Admin only)' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        profileId: { type: 'string', format: 'uuid', description: 'Archer profile ID' },
+        coachId: { type: 'string', format: 'uuid', description: 'Coach user ID' }
+      }
+    }
+  })
+  @ApiResponse({ status: 200, description: 'Coach assigned successfully', type: ProfileResponseDto })
+  @ApiResponse({ status: 401, description: 'Unauthorized - invalid or missing token' })
+  @ApiResponse({ status: 403, description: 'Forbidden - admin access required' })
+  @ApiResponse({ status: 404, description: 'Profile not found' })
+  async assignCoach(
+    @Body() body: { profileId: string; coachId: string },
+    @User() user: CurrentUser,
+  ): Promise<ProfileResponseDto> {
+    return this.profileService.assignCoach(body.profileId, body.coachId, user);
+  }
+
+  @Post('coach-assign-archer')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.COACH)
+  @ApiOperation({ summary: 'Coach assigns themselves to an unassigned archer' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        profileId: { type: 'string', format: 'uuid', description: 'Archer profile ID to assign to current coach' }
+      }
+    }
+  })
+  @ApiResponse({ status: 200, description: 'Archer assigned to coach successfully', type: ProfileResponseDto })
+  @ApiResponse({ status: 401, description: 'Unauthorized - invalid or missing token' })
+  @ApiResponse({ status: 403, description: 'Forbidden - coach access required or archer already assigned' })
+  @ApiResponse({ status: 404, description: 'Profile not found' })
+  async coachAssignArcher(
+    @Body() body: { profileId: string },
+    @User() user: CurrentUser,
+  ): Promise<ProfileResponseDto> {
+    return this.profileService.assignCoach(body.profileId, user.id, user);
+  }
+
+  @Post('remove-coach-assignment')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN, Role.COACH)
+  @ApiOperation({ summary: 'Remove coach assignment from archer' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        profileId: { type: 'string', format: 'uuid', description: 'Archer profile ID to remove coach from' }
+      }
+    }
+  })
+  @ApiResponse({ status: 200, description: 'Coach assignment removed successfully', type: ProfileResponseDto })
+  @ApiResponse({ status: 401, description: 'Unauthorized - invalid or missing token' })
+  @ApiResponse({ status: 403, description: 'Forbidden - insufficient permissions' })
+  @ApiResponse({ status: 404, description: 'Profile not found' })
+  async removeCoachAssignment(
+    @Body() body: { profileId: string },
+    @User() user: CurrentUser,
+  ): Promise<ProfileResponseDto> {
+    return this.profileService.removeCoachAssignment(body.profileId, user);
   }
 }
